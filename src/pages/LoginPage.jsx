@@ -1,10 +1,8 @@
 import LoginHero from "../components/Login-CreateAccount/LoginHero";
 import Input from "../components/ui/inputs";
 import Button from "../components/ui/button";
-import { useState } from "react";
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { users } from "../config/index";
 
 function LoginPage() {
   const [email, setEmail] = useState("");
@@ -21,22 +19,29 @@ function LoginPage() {
     return () => clearTimeout(timer);
   }, [error]);
 
-  const handleSignIn = (e) => {
-    const savedUsers = JSON.parse(localStorage.getItem("users") || "[]");
-    const allUsers = [...users, ...savedUsers];
-    const user = allUsers.find(
-      (u) =>
-        u.email.toLowerCase() === email.trim().toLowerCase() &&
-        u.password === password,
-    );
-    if (user) {
-      setError("");
-      localStorage.setItem("token", user.email);
-      localStorage.setItem("currentCart", JSON.stringify(user));
-      console.log("success!");
+  const handleSignIn = async () => {
+    if (!email || !password) {
+      setError("Please enter email and password.");
+      return;
+    }
+    try {
+      const res = await fetch("http://localhost:5000/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.message);
+        return;
+      }
+
+      localStorage.setItem("currentCart", JSON.stringify(data));
       navigate("/dashboard");
-    } else {
-      setError("Invalid email or password.");
+    } catch {
+      setError("Cannot reach the server. Is the backend running?");
     }
   };
 

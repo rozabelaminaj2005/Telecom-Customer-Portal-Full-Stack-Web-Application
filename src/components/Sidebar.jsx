@@ -12,7 +12,7 @@ function Sidebar() {
   };
 
   return (
-    <div className="w-60 h-screen shrink-0 bg-white border-r border-gray-200 p-4 flex flex-col gap-8 font-serif hidden md:flex md:flex-col md:w-64">
+    <div className="w-60 h-screen shrink-0 bg-white border-r border-gray-200 p-4  flex-col gap-8 font-serif hidden md:flex md:flex-col md:w-64">
       <div className="font-bold">
         <p className="text-2xl inline-block bg-linear-to-r from-indigo-950 via-indigo-50 to-amber-300 bg-clip-text text-transparent mb-4">
           ONE.

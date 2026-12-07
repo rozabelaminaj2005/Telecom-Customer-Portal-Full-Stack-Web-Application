@@ -5,7 +5,6 @@ import { Link } from "react-router-dom";
 import { useState } from "react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-/*import { users } from "../config";*/
 
 function CreateAccountPage() {
   const [name, setName] = useState("");
@@ -26,7 +25,7 @@ function CreateAccountPage() {
     return () => clearTimeout(timer);
   }, [error]);
 
-  const handleCreateAccount = (e) => {
+  const handleCreateAccount = async (e) => {
     e.preventDefault();
 
     if (
@@ -46,28 +45,25 @@ function CreateAccountPage() {
       return;
     }
 
-    const newUser = {
-      name: name,
-      lastName: lastName,
-      email: email,
-      phoneNumber: phoneNumber,
-      password: password,
-    };
-    const existingUsers = JSON.parse(localStorage.getItem("users") || "[]");
-    existingUsers.push(newUser);
-    localStorage.setItem("users", JSON.stringify(existingUsers));
-    localStorage.setItem("token", email);
-    localStorage.setItem("currentCart", JSON.stringify(newUser));
+    try {
+      const res = await fetch("http://localhost:5000/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, lastName, email, phoneNumber, password }),
+      });
 
-    setName("");
-    setLastName("");
-    setEmail("");
-    setPhoneNumber("");
-    setPassword("");
-    setConfirmPassword("");
+      const data = await res.json();
 
-    console.log("Account created successfully!");
-    navigate("/dashboard");
+      if (!res.ok) {
+        setError(data.message);
+        return;
+      }
+
+      localStorage.setItem("currentCart", JSON.stringify(data));
+      navigate("/dashboard");
+    } catch {
+      setError("Cannot reach the server. Is the backend running?");
+    }
   };
 
   return (
@@ -78,7 +74,9 @@ function CreateAccountPage() {
         <div className="w-full max-w-md mx-auto  ">
           <div className="mb-4 text-lg text-center">
             <p className="font-bold">Create your account</p>
-            <p className="text-gray-500">Join One and manage everything in one place.</p>
+            <p className="text-gray-500">
+              Join One and manage everything in one place.
+            </p>
           </div>
 
           <div className="flex flex-col items-center">
